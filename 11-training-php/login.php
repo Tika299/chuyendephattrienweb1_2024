@@ -11,11 +11,24 @@ use Predis\Client;
 
 $redis = new Client(['host' => 'redis', 'port' => 6379]);
 session_start();
+require_once 'csrf.php';
 
 require_once 'models/UserModel.php';
 $userModel = new UserModel();
 
 if (!empty($_POST['submit'])) {
+
+    // verify CSRF token
+    $token_ok = csrf_token_verify($_POST['csrf_token'] ?? '');
+    if (!$token_ok) {
+        // logging: ghi log cho debug/alert
+        error_log('CSRF token invalid on login from IP: ' . $_SERVER['REMOTE_ADDR']);
+        // trả về lỗi 403
+        http_response_code(403);
+        echo "<script>localStorage.setItem('message', 'Request không hợp lệ (CSRF)'); window.location.href='login.php';</script>";
+        exit;
+    }
+
     $users = [
         'username' => $_POST['username'],
         'password' => $_POST['password']
@@ -59,6 +72,7 @@ if (!empty($_POST['submit'])) {
 
                 <div style="padding-top:30px" class="panel-body" >
                     <form method="post" class="form-horizontal" role="form">
+                        <?php echo csrf_input(); ?>
                         <div class="margin-bottom-25 input-group">
                             <span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
                             <input id="login-username" type="text" class="form-control" name="username" value="" placeholder="Tên người dùng hoặc email">
