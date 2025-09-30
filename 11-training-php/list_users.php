@@ -1,5 +1,4 @@
 <?php
-// Start the session
 session_start();
 require_once 'csrf.php';
 require_once 'models/UserModel.php';
@@ -7,21 +6,23 @@ $userModel = new UserModel();
 
 $params = [];
 if (!empty($_GET['keyword'])) {
-    $params['keyword'] = $_GET['keyword'];
+    $params['keyword'] = filter_input(INPUT_GET, 'keyword', FILTER_SANITIZE_STRING);
 }
 
 $users = $userModel->getUsers($params);
 ?>
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Home</title>
     <?php include 'views/meta.php' ?>
 </head>
+
 <body>
-    <?php include 'views/header.php'?>
+    <?php include 'views/header.php' ?>
     <div class="container">
-        <?php if (!empty($users)) {?>
+        <?php if (!empty($users)) { ?>
             <div class="alert alert-warning" role="alert">
                 List of users!
             </div>
@@ -36,18 +37,12 @@ $users = $userModel->getUsers($params);
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($users as $user) {?>
+                    <?php foreach ($users as $user) { ?>
                         <tr>
-                            <th scope="row"><?php echo htmlspecialchars($user['id'], ENT_QUOTES, 'UTF-8')?></th>
-                            <td>
-                                <?php echo htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8')?>
-                            </td>
-                            <td>
-                                <?php echo htmlspecialchars($user['fullname'], ENT_QUOTES, 'UTF-8')?>
-                            </td>
-                            <td>
-                                <?php echo htmlspecialchars($user['type'], ENT_QUOTES, 'UTF-8')?>
-                            </td>
+                            <th scope="row"><?php echo htmlspecialchars($user['id'], ENT_QUOTES, 'UTF-8') ?></th>
+                            <td><?php echo htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?php echo htmlspecialchars($user['fullname'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?php echo htmlspecialchars($user['type'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <a href="form_user.php?id=<?php echo htmlspecialchars($user['id'], ENT_QUOTES, 'UTF-8') ?>">
                                     <i class="fa fa-pencil-square-o" aria-hidden="true" title="Update"></i>
@@ -67,11 +62,12 @@ $users = $userModel->getUsers($params);
                     <?php } ?>
                 </tbody>
             </table>
-        <?php }else { ?>
+        <?php } else { ?>
             <div class="alert alert-dark" role="alert">
                 This is a dark alert—check it out!
             </div>
         <?php } ?>
     </div>
 </body>
+
 </html>
